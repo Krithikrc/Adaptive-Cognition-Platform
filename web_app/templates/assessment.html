@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive Assessment | Learning Path</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glassmorphic.css') }}">
+</head>
+<body class="bg-primary min-h-screen flex flex-col">
+    <!-- Navigation -->
+    <nav class="glass-nav py-4 px-6 flex-shrink-0">
+        <div class="container mx-auto flex justify-between items-center">
+            <a href="/" class="text-2xl font-bold text-white">
+                Learning<span class="text-neon-cyan">Path</span>
+            </a>
+            <div class="flex items-center gap-6">
+                <a href="/dashboard" class="text-secondary hover:text-neon-cyan transition">Dashboard</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Header -->
+    <section class="bg-secondary py-10 px-6 flex-shrink-0">
+        <div class="container mx-auto text-center">
+            <h1 class="text-4xl font-bold text-white mb-3">Cognitive Style Assessment</h1>
+            <p class="text-lg text-secondary">Discover your optimal learning strategy through a brief abstract logic challenge.</p>
+        </div>
+    </section>
+
+    <!-- Assessment Container -->
+    <div class="container mx-auto px-6 py-10 flex-grow flex items-center justify-center">
+        <div class="glass-card w-full max-w-3xl overflow-hidden rounded-2xl relative">
+            
+            <!-- Intro View -->
+            <div id="assessment-intro" class="p-10 text-center text-black">
+                <div class="text-6xl mb-6">🧠</div>
+                <h2 class="text-3xl font-bold mb-4">Welcome to Your Learning Journey!</h2>
+                <p class="text-lg text-secondary mb-8 leading-relaxed">Prepare for a quick 10-question abstract thinking challenge. The results will help us estimate your innate aptitude strengths and calibrate an ideal learning style strategy exclusively for you.</p>
+                <div class="flex justify-center gap-4">
+                    <a href="/dashboard" class="neon-btn bg-opacity-0 text-orange-500 border-white border text-xl px-8 py-3 hover:bg-white hover:text-black">Maybe Later</a>
+                    <button onclick="startAssessment()" class="neon-btn text-xl px-12 py-3">Start Challenge</button>
+                </div>
+            </div>
+
+            <!-- Quiz View -->
+            <div id="assessment-quiz" class="p-10 hidden flex-col h-full w-full">
+                <div class="mb-8 flex justify-between items-center">
+                    <h3 class="text-xl font-bold text-sky-600">Question <span id="qNum" class="text-neon-cyan">1</span> of 10</h3>
+                    <div class="w-1/2 bg-gray-800 h-3 rounded-full overflow-hidden border border-gray-600">
+                        <div id="qProgress" class="bg-gradient-to-r from-neon-purple to-neon-cyan h-full transition-all duration-500" style="width: 10%"></div>
+                    </div>
+                </div>
+                
+                <div class="bg-black bg-opacity-20 p-8 rounded-xl border border-gray-700 mb-8 min-h-[140px] flex items-center" style="background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.15);">
+                    <h4 id="qTitle" class="text-2xl font-semibold leading-relaxed" style="color: #ffffff !important;"></h4>
+                </div>
+                
+                <div id="qOptions" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Buttons injected via JS -->
+                </div>
+            </div>
+
+            <!-- Result View -->
+            <div id="assessment-result" class="p-10 text-center hidden flex-col items-center">
+                <h2 class="text-4xl font-bold text-white mb-2">Challenge Complete!</h2>
+                <div class="text-7xl my-6">🎯</div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full mb-8">
+                    <div class="glass-card p-6 border-neon-purple text-left transition-transform hover:scale-105">
+                        <p class="text-sm text-secondary mb-1 font-semibold uppercase tracking-wider">Cognitive Profile</p>
+                        <p id="resAptitude" class="text-neon-purple text-2xl font-bold"></p>
+                    </div>
+                    
+                    <div class="glass-card p-6 border-neon-cyan text-left transition-transform hover:scale-105">
+                        <p class="text-sm text-secondary mb-1 font-semibold uppercase tracking-wider">Suggested Style</p>
+                        <p id="resStyle" class="text-neon-cyan text-2xl font-bold"></p>
+                    </div>
+                </div>
+                
+                <p class="text-secondary text-lg mb-8 max-w-xl mx-auto">We've updated your learning profile with these suggestions. This will heavily influence the structure and content of the paths you generate in the future.</p>
+                <div class="flex justify-center gap-4">
+                    <a href="/dashboard" class="neon-btn text-xl px-12 py-3 w-full max-w-md text-center">Return to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        const rawQuestions = [
+            {
+                q: "Which number comes next in the sequence: 2, 6, 12, 20, 30, ...?",
+                options: [
+                    { t: "42", correct: true, s: "logical" },
+                    { t: "40", correct: false, s: "auditory" },
+                    { t: "38", correct: false, s: "reading" },
+                    { t: "44", correct: false, s: "visual" }
+                ]
+            },
+            {
+                q: "If some Zips are Zaps, and all Zaps are Zops, which must be true?",
+                options: [
+                    { t: "Some Zips are Zops", correct: true, s: "reading" },
+                    { t: "All Zips are Zops", correct: false, s: "visual" },
+                    { t: "All Zops are Zaps", correct: false, s: "kinesthetic" },
+                    { t: "None of the above", correct: false, s: "logical" }
+                ]
+            },
+            {
+                q: "In a race, if you overtake the person in second place, what position are you in?",
+                options: [
+                    { t: "Second place", correct: true, s: "kinesthetic" },
+                    { t: "First place", correct: false, s: "visual" },
+                    { t: "Third place", correct: false, s: "logical" },
+                    { t: "Last place", correct: false, s: "reading" }
+                ]
+            },
+            {
+                q: "The day before yesterday was two days after Monday. What day is it today?",
+                options: [
+                    { t: "Friday", correct: true, s: "logical" },
+                    { t: "Wednesday", correct: false, s: "auditory" },
+                    { t: "Thursday", correct: false, s: "visual" },
+                    { t: "Saturday", correct: false, s: "reading" }
+                ]
+            },
+            {
+                q: "If you rearrange the letters 'CIFAICP', you would have the name of a(n):",
+                options: [
+                    { t: "Ocean", correct: true, s: "visual" },
+                    { t: "City", correct: false, s: "reading" },
+                    { t: "Animal", correct: false, s: "kinesthetic" },
+                    { t: "Country", correct: false, s: "logical" }
+                ]
+            },
+            {
+                q: "If a circle is one, how many is an octagon?",
+                options: [
+                    { t: "8", correct: true, s: "visual" },
+                    { t: "6", correct: false, s: "logical" },
+                    { t: "4", correct: false, s: "auditory" },
+                    { t: "12", correct: false, s: "kinesthetic" }
+                ]
+            },
+            {
+                q: "What comes next in the sequence: J, F, M, A, M, J, ...?",
+                options: [
+                    { t: "J", correct: true, s: "auditory" },
+                    { t: "S", correct: false, s: "reading" },
+                    { t: "A", correct: false, s: "logical" },
+                    { t: "O", correct: false, s: "visual" }
+                ]
+            },
+            {
+                q: "Which word does not belong with the others?",
+                options: [
+                    { t: "Carrot", correct: true, s: "visual" },
+                    { t: "Leopard", correct: false, s: "kinesthetic" },
+                    { t: "Cougar", correct: false, s: "logical" },
+                    { t: "Elephant", correct: false, s: "auditory" }
+                ]
+            },
+            {
+                q: "A bat and a ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?",
+                options: [
+                    { t: "$0.05", correct: true, s: "logical" },
+                    { t: "$0.10", correct: false, s: "reading" },
+                    { t: "$1.00", correct: false, s: "visual" },
+                    { t: "$0.50", correct: false, s: "kinesthetic" }
+                ]
+            },
+            {
+                q: "If 5 machines can make 5 widgets in 5 minutes, how long would it take 100 machines to make 100 widgets?",
+                options: [
+                    { t: "5 minutes", correct: true, s: "logical" },
+                    { t: "100 minutes", correct: false, s: "auditory" },
+                    { t: "1 minute", correct: false, s: "reading" },
+                    { t: "50 minutes", correct: false, s: "kinesthetic" }
+                ]
+            }
+        ];
+
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        let questions = [];
+        let currentQ = 0;
+        let score = 0;
+        let collectedStyles = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Prepare shuffled questions
+            questions = shuffleArray([...rawQuestions]).map(q => {
+                return {
+                    ...q,
+                    options: shuffleArray([...q.options])
+                };
+            });
+        });
+
+        function startAssessment() {
+            document.getElementById('assessment-intro').classList.add('hidden');
+            document.getElementById('assessment-quiz').classList.remove('hidden');
+            document.getElementById('assessment-quiz').classList.add('flex');
+            renderQ();
+        }
+
+        function renderQ() {
+            const q = questions[currentQ];
+            document.getElementById('qNum').innerText = currentQ + 1;
+            document.getElementById('qProgress').style.width = ((currentQ + 1) / questions.length * 100) + '%';
+            document.getElementById('qTitle').innerText = q.q;
+            
+            const btnContainer = document.getElementById('qOptions');
+            btnContainer.innerHTML = '';
+            
+            q.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left px-6 py-4 rounded-xl border-2 border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-white/10 text-gray-800 dark:text-white font-medium hover:border-green-500 hover:bg-green-50 dark:hover:bg-green-900/30 hover:shadow-[0_0_15px_rgba(34,197,94,0.3)] transform hover:-translate-y-0.5 transition-all duration-200";
+                btn.innerText = opt.t;
+                btn.onclick = () => handleAnswer(opt);
+                btnContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(opt) {
+            if (opt.correct) score++;
+            if (opt.s) collectedStyles.push(opt.s);
+            
+            currentQ++;
+            if (currentQ >= questions.length) {
+                showResults();
+            } else {
+                renderQ();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('assessment-quiz').classList.add('hidden');
+            document.getElementById('assessment-quiz').classList.remove('flex');
+            document.getElementById('assessment-result').classList.remove('hidden');
+            document.getElementById('assessment-result').classList.add('flex');
+            
+            let apt = "Beginner";
+            if (score >= 8) apt = "Highly Advanced";
+            else if (score >= 5) apt = "Intermediate";
+            
+            let topStyle = collectedStyles.length ? collectedStyles[Math.floor(Math.random() * collectedStyles.length)] : "logical";
+            
+            const styleDisplay = {
+                'visual': '👁️ Highly Visual\n(Diagrams, Spatial)',
+                'auditory': '🎧 Auditory\n(Podcasts, Lectures)',
+                'reading': '📚 Reading/Writing\n(Documentation)',
+                'kinesthetic': '🛠️ Kinesthetic\n(Hands-on Projects)',
+                'logical': '🧠 Logical Processing\n(Abstract Solutions)'
+            };
+            
+            document.getElementById('resAptitude').innerText = `${score}/10 — ${apt}`;
+            document.getElementById('resStyle').innerText = styleDisplay[topStyle] || "Balanced Approach";
+            
+            localStorage.setItem('assessment_completed', 'true');
+            localStorage.setItem('assessment_style', topStyle);
+            localStorage.setItem('assessment_aptitude', apt);
+            
+            // Optionally, we could send this to the backend here using a fetch to save it per-user.
+            fetch('/api/save-assessment', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ style: topStyle, score: score, aptitude: apt })
+            }).catch(e => console.error("Could not sync assessment", e));
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

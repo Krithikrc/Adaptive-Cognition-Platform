@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Learning Path</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        (function () {
+            const storedTheme = localStorage.getItem('theme');
+            if (storedTheme === 'light') {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/glassmorphic.css') }}">
+</head>
+<body class="grid-background min-h-screen flex items-center justify-center px-6 py-8">
+    <button id="theme-toggle" class="fixed top-6 right-6 inline-flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 text-secondary dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-magenta transition" aria-label="Toggle dark mode">
+        <svg id="theme-toggle-light-icon" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 15a5 5 0 100-10 5 5 0 000 10zM10 1a1 1 0 011 1v1a1 1 0 11-2 0V2a1 1 0 011-1zm0 14a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm9-5a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM3 10a1 1 0 01-1 1H1a1 1 0 110-2h1a1 1 0 011 1zm12.364-6.364a1 1 0 010 1.414L14.95 6.464a1 1 0 01-1.414-1.414l1.414-1.414a1 1 0 011.414 0zM5.05 14.95a1 1 0 011.414 0l1.414-1.414a1 1 0 10-1.414-1.414L5.05 13.536a1 1 0 010 1.414zm9.9 0a1 1 0 10-1.414-1.414l-1.414 1.414a1 1 0 101.414 1.414l1.414-1.414zM5.05 5.05a1 1 0 011.414 0L7.878 6.464A1 1 0 116.464 7.878L5.05 6.464A1 1 0 015.05 5.05z" clip-rule="evenodd"></path>
+        </svg>
+        <svg id="theme-toggle-dark-icon" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M17.293 13.293A8 8 0 016.707 2.707a8 8 0 1010.586 10.586z"></path>
+        </svg>
+    </button>
+
+    <!-- Login Card -->
+    <div class="glass-card p-8 w-full max-w-md z-10 fade-in">
+        <h2 class="text-4xl font-bold text-white mb-6 text-center">Welcome Back</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="mb-4 p-4 rounded-lg {% if category == 'success' %}bg-neon-green bg-opacity-20 border border-neon-green text-neon-green{% else %}bg-status-error bg-opacity-20 border border-status-error text-status-error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Google OAuth Button (shown first for easy access) -->
+        <a href="{{ url_for('auth.start_google_login') }}"
+           style="display:flex; align-items:center; justify-content:center; gap:12px; width:100%; padding:13px 20px; border-radius:10px; border:1px solid #ddd; background:#ffffff; color:#333333; font-size:1rem; font-weight:600; text-decoration:none; transition:all 0.3s ease; cursor:pointer; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"
+           onmouseover="this.style.background='#f8f9fa'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.1)';"
+           onmouseout="this.style.background='#ffffff'; this.style.boxShadow='0 2px 4px rgba(0,0,0,0.1)';">
+            <svg width="20" height="20" viewBox="0 0 48 48">
+                <path fill="#FFC107" d="M43.6 20H24v8h11.3C33.6 33.2 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.7 1.1 7.8 2.9l5.7-5.7C34.1 6.5 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20c11 0 20-8.9 20-20 0-1.3-.1-2.7-.4-4z"/>
+                <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.5 16 19 13 24 13c3 0 5.7 1.1 7.8 2.9l5.7-5.7C34.1 6.5 29.3 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/>
+                <path fill="#4CAF50" d="M24 44c5.2 0 9.9-1.9 13.5-5l-6.2-5.2C29.3 35.3 26.8 36 24 36c-5.2 0-9.6-3.3-11.2-8H6.5C9.8 36.8 16.4 44 24 44z"/>
+                <path fill="#1976D2" d="M43.6 20H24v8h11.3c-.8 2.2-2.2 4.1-4 5.5l6.2 5.2C41.3 35.2 44 30 44 24c0-1.3-.1-2.7-.4-4z"/>
+            </svg>
+            Continue with Google
+        </a>
+
+        <!-- Divider -->
+        <div class="flex items-center mb-6">
+            <div style="flex:1; height:1px; background: rgba(255,255,255,0.15);"></div>
+            <span class="text-muted text-sm px-4">or sign in with email</span>
+            <div style="flex:1; height:1px; background: rgba(255,255,255,0.15);"></div>
+        </div>
+
+        <form method="POST" action="{{ url_for('auth.login') }}" class="space-y-5">
+            {{ form.hidden_tag() }}
+            
+            <div>
+                {{ form.email.label(class="block text-sm font-medium text-secondary mb-2") }}
+                {{ form.email(class="glass-input", placeholder="you@example.com") }}
+                {% for error in form.email.errors %}
+                    <p class="text-status-error text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+            
+            <div>
+                {{ form.password.label(class="block text-sm font-medium text-secondary mb-2") }}
+                {{ form.password(class="glass-input", placeholder="••••••••") }}
+                {% for error in form.password.errors %}
+                    <p class="text-status-error text-xs mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+            
+            <div class="flex items-center">
+                {{ form.remember_me(class="mr-2") }}
+                {{ form.remember_me.label(class="text-sm text-secondary") }}
+            </div>
+            
+            {{ form.submit(class="neon-btn w-full") }}
+        </form>
+        
+        <p class="text-center text-muted mt-5">
+            Don't have an account? 
+            <a href="{{ url_for('auth.register') }}" class="text-neon-cyan hover:underline">Register</a>
+        </p>
+    </div>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>
